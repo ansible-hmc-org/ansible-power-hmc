@@ -142,7 +142,6 @@ options:
             vios_backup_files:
                 description:
                     - The list of VIOS files and directories to be backed up by the VIOS when starting the upgrade.
-                    - The list is passed to the C(upgvios) command using the C(-b) option.
                     - If the list is empty or not provided, the upgrade is performed without the C(-b) option.
                     - Supported only on HMC V11R2 1120 or later.
                     - This option is only valid for C(upgraded).
