@@ -1046,6 +1046,8 @@ class Hmc():
         for key in option_map:
             if configDict[key] is not None:
                 updviosbk_cmd += self.OPT['UPDVIOS'][option_map[key]] + configDict[key]
+        if state == 'upgraded' and configDict.get('vios_backup_files'):
+            updviosbk_cmd += self.OPT['UPDVIOS']['-B'] + configDict['vios_backup_files']
         if configDict['restart'] is not None:
             updviosbk_cmd += self.OPT['UPDVIOS']['--RESTART']
         if configDict['save'] is not None:

@@ -497,6 +497,7 @@ class HmcCommandStack():
                                '-M': ' -m ',
                                '-P': ' -p ',
                                '--ID': ' --id ',
+                               '-B': ' -b ',
                                '-N': ' -n ',
                                '-F': ' -f ',
                                '-H': ' -h ',

@@ -139,6 +139,14 @@ options:
                     - This option is only valid for C(upgraded)
                 type: list
                 elements: str
+            vios_backup_files:
+                description:
+                    - The list of VIOS files and directories to be backed up by the VIOS when starting the upgrade.
+                    - If the list is empty or not provided, the upgrade is performed without the C(-b) option.
+                    - Supported only on HMC V11R2 1120 or later.
+                    - This option is only valid for C(upgraded).
+                type: list
+                elements: str
             restart:
                 description:
                     - Restarts the VIOS after installing the update if the update requires a restart.
@@ -206,7 +214,7 @@ EXAMPLES = '''
         - <bff file>
     state: updated
 
-- name: Upgrade the VIOS from the HMC using the image available on HMC hard disk.
+- name: Upgrade the VIOS from the HMC using the image available on HMC hard disk and back up VIOS files.
   ibm.power_hmc.vios_update_upgrade:
     hmc_host: '{{ hmc_ip }}'
     hmc_auth:
@@ -222,6 +230,9 @@ EXAMPLES = '''
       disks:
         - Disk1
         - Disk2
+      vios_backup_files:
+        - /home/padmin
+        - /tmp/service.txt
     state: upgraded
 '''
 
@@ -274,7 +285,7 @@ def validate_sub_params(params):
     repo = params['repository']
 
     if opr == 'updated':
-        unsupportedList += ['disks']
+        unsupportedList += ['disks', 'vios_backup_files']
     elif opr == 'upgraded':
         mandatoryList += ['disks']
         unsupportedList += ['restart']
@@ -284,7 +295,7 @@ def validate_sub_params(params):
             mandatoryList += ['files']
     elif opr == 'facts':
         unsupportedList += ['files', 'host_name', 'user_id', 'password', 'ssh_key_file', 'repository', 'restart',
-                            'mount_loc', 'option', 'directory', 'save', 'disks', 'image_name']
+                            'mount_loc', 'option', 'directory', 'save', 'disks', 'image_name', 'vios_backup_files']
 
     if repo == 'sftp':
         count = sum(x is not None for x in [params['ssh_key_file'], params['password']])
@@ -306,7 +317,7 @@ def validate_sub_params(params):
 
     collate = []
     for eachUnsupported in unsupportedList:
-        if params[eachUnsupported]:
+        if params.get(eachUnsupported):
             collate.append(eachUnsupported)
 
     if collate:
@@ -422,6 +433,12 @@ def ensure_update_upgrade(module, params):
     attributes['files'] = ','.join(attributes['files']) if attributes.get('files') else None
     attributes['disks'] = ','.join(attributes['disks']) if attributes.get('disks') else None
     attributes['option'] = '"ver={}"'.format(attributes["option"]) if attributes.get('option') else None
+    if attributes.get('vios_backup_files'):
+        sp_level = int(hmc.listHMCVersion()['SERVICEPACK'])
+        if sp_level < 1120:
+            raise ParameterError("'vios_backup_files' is supported only on HMC version V11R2 1120 or later, "
+                                 "current service pack level is {0}".format(sp_level))
+    attributes['vios_backup_files'] = ','.join(attributes['vios_backup_files']) if attributes.get('vios_backup_files') else None
 
     try:
         hmc.updatevios(module.params['state'], configDict=attributes)
@@ -487,6 +504,7 @@ def run_module():
                             restart=dict(type='bool'),
                             save=dict(type='bool'),
                             disks=dict(type='list', elements='str'),
+                            vios_backup_files=dict(type='list', elements='str'),
                         )
                         ),
     )
