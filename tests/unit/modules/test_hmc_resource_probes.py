@@ -31,12 +31,12 @@ def test_ping_test_uses_argument_list_and_no_shell(mocker):
 
 
 @pytest.mark.parametrize("stdout, expected", [("0 packets received", "No response"),
-                                             ("1 packets received", "Partial Response"),
-                                             ("2 packets received", "Alive"),
-                                             ("2 received", "Alive"),
-                                             ("", "No response")])
+                                              ("1 packets received", "Partial Response"),
+                                              ("2 packets received", "Alive"),
+                                              ("2 received", "Alive"),
+                                              ("", "No response")])
 def test_ping_test_result_mapping(mocker, stdout, expected):
-    hmc, _ = make_hmc(mocker, stdout)
+    hmc = make_hmc(mocker, stdout)[0]
     assert hmc.pingTest("1.2.3.4") == expected
 
 
@@ -62,7 +62,7 @@ def test_ssh_test_uses_argument_list_and_no_shell(mocker):
 
 
 def test_ssh_test_no_response(mocker):
-    hmc, _ = make_hmc(mocker, "")
+    hmc = make_hmc(mocker, "")[0]
     assert hmc.sshTest("1.2.3.4", "hscroot") == "No response"
 
 

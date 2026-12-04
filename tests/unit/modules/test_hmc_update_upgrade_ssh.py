@@ -38,7 +38,7 @@ def only_call(ansible_module):
 
 
 def test_hmc_ssh_cmd_layout(upd):
-    module, _ = upd
+    module = upd[0]
     assert module.hmc_ssh_cmd(make_params(), "ls x") == ['sshpass', '-p', 'pw', 'ssh', '--', 'hscroot@1.2.3.4', 'ls x']
 
 
@@ -55,12 +55,12 @@ def test_run_hmc_ssh_uses_argument_list_without_shell_or_expansion(upd):
 def test_user_and_password_payloads_are_single_arguments(upd, payload):
     module, ansible_module = upd
     module.run_hmc_ssh(ansible_module, make_params(user=payload), "ls x")
-    cmd, _ = only_call(ansible_module)
+    cmd = only_call(ansible_module)[0]
     assert cmd == ['sshpass', '-p', 'pw', 'ssh', '--', payload + '@1.2.3.4', 'ls x']
 
     ansible_module.run_command.reset_mock()
     module.run_hmc_ssh(ansible_module, make_params(password=payload), "ls x")
-    cmd, _ = only_call(ansible_module)
+    cmd = only_call(ansible_module)[0]
     assert cmd == ['sshpass', '-p', payload, 'ssh', '--', 'hscroot@1.2.3.4', 'ls x']
 
 
@@ -100,7 +100,7 @@ def test_check_image_in_hmc_result(upd, rc, expected):
 def test_check_image_in_hmc_quotes_the_path_for_the_hmc_shell(upd, build_file, remote):
     module, ansible_module = upd
     module.check_image_in_hmc(ansible_module, make_params(build_file=build_file))
-    cmd, _ = only_call(ansible_module)
+    cmd = only_call(ansible_module)[0]
     assert cmd[-1] == remote
 
 
@@ -109,7 +109,7 @@ def test_build_file_payload_is_one_quoted_word_for_the_hmc(upd, payload):
     import shlex
     module, ansible_module = upd
     module.check_image_in_hmc(ansible_module, make_params(build_file=payload))
-    cmd, _ = only_call(ansible_module)
+    cmd = only_call(ansible_module)[0]
     assert len(cmd) == 7
     # What the HMC shell sees: the command 'ls' plus exactly the original path as its only argument
     assert shlex.split(cmd[-1]) == ['ls', payload]

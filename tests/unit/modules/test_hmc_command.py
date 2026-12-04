@@ -28,7 +28,7 @@ def test_cmd_is_passed_to_execute_unmodified(mocker, cmd):
     hmc_command, conn = common_mock_setup(mocker)
     module = mocker.MagicMock()
     params = {'hmc_host': '1.2.3.4', 'hmc_auth': hmc_auth, 'cmd': cmd}
-    changed, output, _ = hmc_command.run_hmc_adhoc_command(module, params)
+    changed, output = hmc_command.run_hmc_adhoc_command(module, params)[:2]
     conn.execute.assert_called_once_with(cmd)
     assert changed is True
     assert output == ["line1", "line2"]
