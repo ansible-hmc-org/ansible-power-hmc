@@ -236,9 +236,6 @@ EXAMPLES = '''
       repository: disk
       vios_id: <vios_id>
       system_name: <sys/MTMS>
-      password: <password>
-      user_id: <username>
-      host_name: <hostip>
       disks:
         - Disk1
         - Disk2
