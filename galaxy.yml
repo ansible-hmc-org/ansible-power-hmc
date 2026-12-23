@@ -31,7 +31,8 @@ license:
 # Collection Tags
 tags: [infrastructure, ibm, power, hmc]
 
-dependencies: {}
+dependencies:
+  ansible.posix: ">=1.5.0"
 
 # The URL of the originating SCM repository
 repository: https://github.com/IBM/ansible-power-hmc
